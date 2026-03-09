@@ -8,38 +8,64 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY
 });
 
+app.get("/", (req, res) => {
+  res.send("Jarvis backend is running");
+});
+
 app.post("/webhook", async (req, res) => {
+  const version = req.body?.version || "1.0";
+  const userText =
+    req.body?.request?.original_utterance?.trim() ||
+    req.body?.request?.command?.trim() ||
+    "";
+
   try {
+    if (!userText) {
+      return res.json({
+        response: {
+          text: "Джарвис на связи. Задайте вопрос.",
+          end_session: false
+        },
+        version
+      });
+    }
 
-    const userText = req.body.request.original_utterance;
-
-    const response = await openai.chat.completions.create({
+    const completion = await openai.chat.completions.create({
       model: "gpt-4.1-mini",
       messages: [
-        { role: "system", content: "Ты голосовой ассистент Джарвис. Отвечай коротко и понятно для озвучки." },
-        { role: "user", content: userText }
-      ]
+        {
+          role: "system",
+          content:
+            "Ты Джарвис — голосовой ассистент. Отвечай коротко и понятно для озвучки."
+        },
+        {
+          role: "user",
+          content: userText
+        }
+      ],
+      max_tokens: 120
     });
 
-    const reply = response.choices[0].message.content;
+    const reply =
+      completion.choices?.[0]?.message?.content || "Не удалось сформировать ответ.";
 
-    res.json({
+    return res.json({
       response: {
         text: reply,
         end_session: false
       },
-      version: req.body.version
+      version
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("OpenAI error:", error.message);
 
-    res.json({
+    return res.json({
       response: {
-        text: "Произошла ошибка при обращении к Джарвису.",
+        text: "Сервис Джарвиса временно недоступен. Попробуйте чуть позже.",
         end_session: false
       },
-      version: req.body.version
+      version
     });
   }
 });
