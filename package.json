@@ -1,0 +1,14 @@
+{
+  "name": "jarvis-alice-backend",
+  "version": "1.0.0",
+  "description": "Backend for Alice + ChatGPT",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "openai": "^4.0.0"
+  }
+}
